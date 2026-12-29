@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Đầu tư tích sản DCA</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="so.js?v=54"></script>
-<script src="mo-phong.js?v=54"></script>
-<script src="dong-bo.js?v=54"></script>
-<script src="so-sanh-2-ma.js?v=54"></script>
+<script src="so.js?v=60"></script>
+<script src="mo-phong.js?v=60"></script>
+<script src="dong-bo.js?v=60"></script>
+<script src="so-sanh-2-ma.js?v=60"></script>
+<script src="vung-gia.js?v=60"></script>
 <script src="engine.js?v=5"></script>
 <style>
   .ways{display:grid;gap:6px;margin-bottom:8px}
@@ -414,7 +415,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="so.css?v=54"><link rel="stylesheet" href="web.css?v=54"><link rel="stylesheet" href="giao-dien.css?v=54">
+<link rel="stylesheet" href="so.css?v=60"><link rel="stylesheet" href="web.css?v=60"><link rel="stylesheet" href="giao-dien.css?v=60">
 </head>
 <body>
 
@@ -450,6 +451,7 @@
 <div class="page" id="pgSo" hidden></div>
 <div class="page" id="pgSim" hidden></div>
 <div class="page" id="pgVs" hidden></div>
+<div class="page" id="pgZone" hidden></div>
 <div class="page" id="pgChart">
 <div class="planw card" id="cfg">
   <div class="grps">
@@ -478,8 +480,8 @@
       <div class="seg" id="multQuick"></div>
       <div id="multPrev" class="mprev"></div>
       <div id="multOwn" hidden>
-        <label class="f"><span>Cứ thấp hơn EMA200 ngày bao nhiêu % thì thêm 1 lần</span><input type="number" id="stepPctBuy" min="0.1" step="0.1" value="3"></label>
-        <label class="f"><span>Cứ thấp hơn EMA200 tuần bao nhiêu % thì thêm 1 lần</span><input type="number" id="stepPctW" min="0.1" step="0.1" value="3"></label>
+        <label class="f"><span>Thấp hơn EMA200 ngày quá bao nhiêu % mới mua thêm (gấp đôi số này là x2)</span><input type="number" id="stepPctBuy" min="0.1" step="0.1" value="3"></label>
+        <label class="f"><span>Cứ thấp hơn EMA200 tuần bao nhiêu % thì cộng thêm 1 lần</span><input type="number" id="stepPctW" min="0.1" step="0.1" value="3"></label>
         <label class="f"><span>Nhiều nhất gấp mấy lần</span><input type="number" id="multCap" min="1" step="1" value="10"></label>
       </div>
     </div>
@@ -555,7 +557,7 @@
   </div>
 </div>
 
-<div class="page" id="pgTables" hidden><h2 id="tblT"></h2><p class="lead" id="tblS"></p><div class="zonebar" id="zoneBar"></div>
+<div class="page" id="pgTables" hidden><h2 id="tblT"></h2><p class="lead" id="tblS"></p>
   <div class="fundsection">
     <div class="secttabs">
       <button class="stab active" data-sec="overview" hidden></button>
@@ -2000,7 +2002,7 @@ function renderPlan(p) {
   el("multBox").hidden = !p.enableMult;
   const own = !!state.ownMult || !set; el("multOwn").hidden = !own;
   el("multQuick").innerHTML = multSets().map((x, i) => `<button data-i="${i}" aria-pressed="${!own && x === set}">${x[0]}<small>tới x${x[3]}</small></button>`).join("") + `<button data-i="9" aria-pressed="${own}">Tự nhập<small>${own ? `tới x${nf2.format(p.multCap)}` : "3 con số"}</small></button>`;
-  el("multPrev").innerHTML = `<table><tr><th>Giá thấp hơn EMA200 ngày</th>${KIND_COL[kindOf()].map(v => `<td>${v ? v + "%" : "không thấp hơn"}</td>`).join("")}</tr><tr><th>Mua</th>${KIND_COL[kindOf()].map(v => { const x = buyMultiplier(100 - v, 100, null, p); return `<td><b>${x ? money(p.buyAmount * x) : "nghỉ"}</b>${x ? `<small>x${nf2.format(x)}</small>` : ""}</td>`; }).join("")}</tr></table><p>${own ? "" : `Bộ số dành cho ${KIND_TXT[kindOf()]}: cứ thấp hơn ${nf2.format(p.stepPctBuy)}% thì thêm 1 lần. `}Nếu giá xuống dưới cả EMA200 tuần thì mua thêm nữa, tối đa x${nf2.format(p.multCap)} là ${money(p.buyAmount * p.multCap)} một lần.</p>`;
+  el("multPrev").innerHTML = `<table><tr><th>Giá thấp hơn EMA200 ngày</th>${KIND_COL[kindOf()].map(v => `<td>${v ? v + "%" : "không thấp hơn"}</td>`).join("")}</tr><tr><th>Mua</th>${KIND_COL[kindOf()].map(v => { const x = buyMultiplier(100 - v, 100, null, p); return `<td><b>${x ? money(p.buyAmount * x) : "nghỉ"}</b>${x ? `<small>x${nf2.format(x)}</small>` : ""}</td>`; }).join("")}</tr></table><p>${own ? "" : `Bộ số dành cho ${KIND_TXT[kindOf()]}: thấp hơn quá ${nf2.format(p.stepPctBuy)}% mới bắt đầu mua thêm, tới ${nf2.format(p.stepPctBuy * 2)}% là x2. `}Nếu giá xuống dưới cả EMA200 tuần thì mua thêm nữa, tối đa x${nf2.format(p.multCap)} là ${money(p.buyAmount * p.multCap)} một lần.</p>`;
 }
 function bootPlan() {
   const C = el("cfg"), btns = [...C.querySelectorAll("[data-pop]")], pops = [...C.querySelectorAll(".pop")];
@@ -2076,7 +2078,7 @@ function renderCap(rows, p) {
   const mon = e => Math.max(1, Math.round((rows[rows.length - 1][0] - e.peakT) / 2.63e9));
   const mxG = Math.max(...LD.map(x => x.gain), .1);
   box.innerHTML = `<h2>Cần bao nhiêu tiền dự phòng?</h2><p class="lead">${!fit ? "Tiền để dành mỗi tháng đang ít hơn mức mua thường. Hãy giảm số tiền mỗi lần mua, hoặc để dành thêm." : !need ? "Với mức đang đặt, tiền để dành hằng tháng đã đủ mua, kể cả lúc giá sập." : `Kế hoạch đang đặt cần <b>${money(need)}</b>. ${all ? `Bạn có ${money(H)}, đã đủ.` : `Bạn ${H > 0 ? `có ${money(H)}, còn thiếu ${money(miss)}` : "chưa có khoản này"}. Đổi sang mức <b>${fit.name}</b> thì ${fit.need < eps ? "không cần dự phòng" : "vừa với số bạn có"}.`}</p><p class="lead">Ngày thường giữ nguyên khoản này. Giá sập thì lấy ra mua thêm, có thể dùng gần hết. ${spare > dayM * .01 ? `Sau đó bù lại từ tiền để dành còn dư, khoảng ${money(niceDown(spare))} mỗi tháng, nên từ 0 tới đầy mất chừng ${yr(need / spare)}.` : "Hiện tiền để dành vừa hết cho mức mua thường, nên dùng rồi sẽ không tự bù lại được. Muốn bù thì để dành nhiều hơn hoặc mua thường ít đi."}`}</p>
-    <div class="lad" role="radiogroup" aria-label="Mức mua thêm lúc rẻ"><div class="lh"><span>Lúc rẻ mua thêm</span><span>Mua rẻ hơn mua đều ${hp("Giá vốn trung bình thấp hơn bao nhiêu % so với tuần nào cũng mua như nhau, trung bình qua các cú sập lớn của mã này, khi có đủ tiền.")}</span><span>Cần dự phòng ${hp("Tiền có sẵn để không lỡ lệnh nào qua cú sập nặng nhất từ 2010, kể cả khi bắt đầu mua đúng đỉnh. Đã tính tiền bạn để dành thêm mỗi tháng.")}</span><span></span></div>${LD.map(z => `<button role="radio" aria-checked="${isCur(z)}" data-lad="${z.i}" class="${z.need - H <= eps ? "" : "over"}"><b>${z.name}<small>${z.i ? `Cứ rẻ thêm ${nf2.format(z.m[1])}% thì thêm 1 lần, ${z.top < z.m[3] ? "từng" : "tối đa"} tới x${nf2.format(Math.round(z.top * 10) / 10)}` : "Tuần nào cũng như nhau"}</small></b><span class="g"><i style="width:calc((100% - 62px) * ${(Math.max(0, z.gain) / mxG).toFixed(3)})"></i><u>${z.gain < .05 ? "0%" : nf2.format(Math.round(z.gain * 10) / 10) + "%"}</u></span><span class="n">${z.need < eps ? "Không cần" : money(niceUp(z.need))}</span><em>${z === fit ? "Nên chọn" : z.need - H <= eps ? "Đủ tiền" : `Thiếu ${money(Math.max(0, niceUp(z.need) - H))}`}</em></button>`).join("")}</div>${tip}
+    <div class="lad" role="radiogroup" aria-label="Mức mua thêm lúc rẻ"><div class="lh"><span>Lúc rẻ mua thêm</span><span>Mua rẻ hơn mua đều ${hp("Giá vốn trung bình thấp hơn bao nhiêu % so với tuần nào cũng mua như nhau, trung bình qua các cú sập lớn của mã này, khi có đủ tiền.")}</span><span>Cần dự phòng ${hp("Tiền có sẵn để không lỡ lệnh nào qua cú sập nặng nhất từ 2010, kể cả khi bắt đầu mua đúng đỉnh. Đã tính tiền bạn để dành thêm mỗi tháng.")}</span><span></span></div>${LD.map(z => `<button role="radio" aria-checked="${isCur(z)}" data-lad="${z.i}" class="${z.need - H <= eps ? "" : "over"}"><b>${z.name}<small>${z.i ? `Thấp hơn quá ${nf2.format(z.m[1])}% mới mua thêm, ${nf2.format(z.m[1] * 2)}% là x2, ${z.top < z.m[3] ? "từng" : "tối đa"} tới x${nf2.format(Math.round(z.top * 10) / 10)}` : "Tuần nào cũng như nhau"}</small></b><span class="g"><i style="width:calc((100% - 62px) * ${(Math.max(0, z.gain) / mxG).toFixed(3)})"></i><u>${z.gain < .05 ? "0%" : nf2.format(Math.round(z.gain * 10) / 10) + "%"}</u></span><span class="n">${z.need < eps ? "Không cần" : money(niceUp(z.need))}</span><em>${z === fit ? "Nên chọn" : z.need - H <= eps ? "Đủ tiền" : `Thiếu ${money(Math.max(0, niceUp(z.need) - H))}`}</em></button>`).join("")}</div>${tip}
     <h2 class="h22">${none ? "Chi tiết" : "Nếu gặp lại các cú sập cũ thì sao?"}</h2><p class="lead">${none ? "Mã này chưa trải qua cú sập nào trên 20% trong dữ liệu đang có, nên các số dưới đây có thể nhẹ hơn thực tế sau này." : `Web cho kế hoạch của bạn chạy lại ${L.length > 1 ? L.length + " cú sập lớn nhất" : "cú sập lớn nhất"} của ${state.active}, bắt đầu mua đúng lúc giá ở đỉnh. ${hp("Lấy các lần giá giảm từ 20% trở lên, từ năm 2010 tới nay, chọn nhiều nhất 3 lần sâu nhất.")}`}<br>Ngày thường kế hoạch tốn <b>${money(day)} mỗi tháng</b>.${r.auto ? " Đang tạm tính bạn để dành đúng bằng số này, hãy nhập số thật ở nhóm Tiền của bạn." : ""}</p>
     <div class="crs" role="radiogroup" aria-label="Chọn cú sập">${L.map((z, i) => `<button role="radio" aria-checked="${i === k}" data-cr="${z.e.peakT}"><span class="ch"><b>${z.e.name}</b><em class="${z.ok ? "y" : "n"}">${z.ok ? "Đủ tiền" : z.out ? `Hết tiền ở tháng thứ ${z.out}` : "Thiếu tiền"}</em></span><small>${none ? "Từ " + my(z.e.peakT) + " đến nay" : `Giá giảm ${nf2.format(Math.round(-z.e.depth * 100))}%, ${z.e.recT ? `${Math.round((z.e.recT - z.e.peakT) / 2.63e9)} tháng mới về đỉnh cũ` : `đã qua ${mon(z.e)} tháng, chưa về đỉnh cũ`}`}</small>
       <dl><div><dt>Tháng nặng nhất</dt><dd>${money(z.heavy)}<i>${my(z.heavyT)}, gấp ${nf2.format(Math.round(z.heavy / day * 10) / 10)} lần ngày thường</i></dd></div><div><dt>Lỗ nhiều nhất</dt><dd class="${z.low < 0 ? "neg" : ""}">${z.low < 0 ? money(z.lowM) : "Không lỗ"}<i>${z.low < 0 ? `${nf2.format(Math.round(z.low * 1000) / 10)}% số tiền đã bỏ ra, ở tháng thứ ${z.lowN}` : ""}</i></dd></div><div><dt>Về hoà vốn</dt><dd>${z.low >= 0 ? "—" : z.even ? `Sau ${z.even} tháng` : `Chưa, đã ${mon(z.e)} tháng`}</dd></div><div class="t"><dt>Cần dự phòng</dt><dd>${z.need < eps ? "Không cần" : money(niceUp(z.need))}</dd></div></dl></button>`).join("")}</div>
@@ -4106,22 +4108,22 @@ async function loadAll() {
   let first = null; try { first = localStorage.getItem("dca_active"); } catch (e) {}
   setActive(idx.funds.some(f => f.symbol === first) ? first : idx.funds.some(f => f.symbol === "E1VFVN30") ? "E1VFVN30" : idx.funds[0].symbol);
   state.fx = idx.fx && idx.fx.USDVND ? idx.fx : null;
-  bootPlan(); const h0 = location.hash; if (/^#noi=/.test(h0)) history.replaceState(null, "", location.pathname + "#so-cua-toi"); So.init(); MoPhong.init(); SoSanh.init(); bootNav(); DongBo.init(h0);
+  bootPlan(); const h0 = location.hash; if (/^#noi=/.test(h0)) history.replaceState(null, "", location.pathname + "#so-cua-toi"); So.init(); MoPhong.init(); SoSanh.init(); VungGia.init(); bootNav(); DongBo.init(h0);
 }
 
 // ---------- điều hướng ----------
 const PAGES = { so: "so-cua-toi", chart: "bieu-do", sim: "mo-phong", vs: "so-sanh", zone: "vung-gia", rank: "xep-hang" };
 function showPage(p, keep, arg) {
   if (!PAGES[p]) p = "chart";
-  const ch = p === "chart"; el("pgChart").hidden = !ch; el("pgTables").hidden = ch || p === "so" || p === "sim" || p === "vs"; el("pgSo").hidden = p !== "so"; el("pgSim").hidden = p !== "sim"; el("pgVs").hidden = p !== "vs"; document.body.dataset.page = p;
+  const ch = p === "chart"; el("pgChart").hidden = !ch; el("pgTables").hidden = ch || p === "so" || p === "sim" || p === "vs" || p === "zone"; el("pgZone").hidden = p !== "zone"; el("pgSo").hidden = p !== "so"; el("pgSim").hidden = p !== "sim"; el("pgVs").hidden = p !== "vs"; document.body.dataset.page = p;
   if (p === "sim") MoPhong.show();
   if (p === "vs") SoSanh.show(arg);
   if (p === "so") So.show();
   if (p === "chart" && state.vs && !keep) setVs(null);
   document.querySelectorAll(".nav button").forEach(b => b.dataset.p === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  if (p === "zone") { switchSection("overview"); el("tblT").textContent = "Giá nào đang rẻ, giá nào đang đắt"; el("tblS").textContent = "So giá hiện tại với đường trung bình 200 ngày và 200 tuần của chính nó. Bấm một dòng để mở biểu đồ."; }
+  if (p === "zone") VungGia.show();
   if (p === "rank") { switchSection("compare"); el("tblT").textContent = "Xếp hạng quỹ"; el("tblS").textContent = "Dùng để chọn quỹ giữ lâu dài, xem lại mỗi quý là đủ. Bấm một dòng để mở biểu đồ."; }
-  document.querySelector(".secttabs").hidden = p !== "rank"; el("zoneBar").hidden = p !== "zone";
+  document.querySelector(".secttabs").hidden = p !== "rank";
   if (location.hash.slice(1) !== PAGES[p]) history.pushState(null, "", "#" + PAGES[p]);
   if (ch) requestAnimationFrame(() => requestAnimationFrame(() => applyRange(state.rangeMonths)));
   if (ch) renderHead(state.fundData[state.active].rows, getParams());
@@ -4130,10 +4132,6 @@ function showPage(p, keep, arg) {
 const pageFromHash = () => Object.keys(PAGES).find(k => PAGES[k] === location.hash.slice(1)) || (vsActive() ? "vs" : So.has() ? "so" : "chart");
 function bootNav() {
   el("oldLink").hidden = !MOI;
-  let n = 0, b = 0;
-  for (const f of state.funds) { if (catOf(f.symbol) !== "fund") continue; const rw = state.fundData[f.symbol].rows; if (!emaDayEnough(rw)) continue; n++; if (todayStatus(rw, DEFAULTS).below) b++; }
-  const pc = n ? b / n * 100 : 0;
-  el("zoneBar").innerHTML = `<b>${pc >= 80 ? "Cả thị trường quỹ đang ở vùng rẻ" : pc >= 40 ? "Thị trường quỹ đang lẫn lộn" : "Phần lớn quỹ đang trên trung bình dài hạn"}</b><span class="m" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="muted">${b}/${n} quỹ và ETF dưới EMA200 ngày</span>`;
   document.querySelectorAll(".nav button").forEach(x => x.addEventListener("click", () => showPage(x.dataset.p)));
   window.addEventListener("popstate", () => showPage(pageFromHash(), true)); showPage(pageFromHash(), true);
   // bảng tự vẽ lại ngay khi bấm nên phải bắt ở giai đoạn capture

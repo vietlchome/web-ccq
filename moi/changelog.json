@@ -1,6 +1,10 @@
 [
   {
     "date": "2026-12-29",
+    "msg": "Vùng giá làm lại: xem một lượt mã nào đang rẻ, đang đắt, chia theo từng loại tài sản"
+  },
+  {
+    "date": "2026-12-29",
     "msg": "So sánh 2 mã làm lại: cùng số tiền, cùng thời gian, thử chia cả hai, và thử bắt đầu ở nhiều lúc khác nhau"
   },
   {

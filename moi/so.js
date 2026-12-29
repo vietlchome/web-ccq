@@ -137,6 +137,7 @@ const So = typeof window === "undefined" ? null : (() => {
       if (nw.rows) { D0.rows = nw.rows; const f = state.funds.find(x => x.symbol === s); if (f) f.lastDate = nw.rows[nw.rows.length - 1][0]; }
       if (nw.rows || nw.live !== was) { if (syms().includes(s)) mine = true; if (s === state.active || s === state.vs) main = main || (nw.rows ? 2 : 1); } } catch (e) { Got[s] = t0 - GAP + 12e4; } }));
     if (mine) { if ($("soDlg").open) { if (F && hose(F.sym)) sync(); } else if (!$("pgSo").hidden) render(1); }
+    if (window.VungGia) VungGia.refresh();
     if (window.SoSanh && L.some(s => SoSanh.syms().includes(s))) SoSanh.refresh();
     if (main === 2) { window.render(); renderDataStatus(state.funds, state.updatedAt); } else if (main) liveTick();
   }
@@ -485,7 +486,7 @@ const So = typeof window === "undefined" ? null : (() => {
       D.addEventListener("submit", e => { if (F && e.submitter && e.submitter.value === "ok") commit(); });
       Bk.init(); const both = () => { pull(); pullVN(); }; both(); setInterval(both, 60000); document.addEventListener("visibilitychange", both);
     },
-    pullVN, refresh, hasLive, nice, show() { render(); pull(); pullVN(); }, has: () => S.tx.length > 0 && !demo, theme,
+    pullVN, refresh, hasLive, nice, held: () => demo ? [] : syms().filter(s => SoCore.position(S.tx.filter(x => x.sym === s), state.fundData[s].rows).qty > 0), show() { render(); pull(); pullVN(); }, has: () => S.tx.length > 0 && !demo, theme,
     dump() { if (!demo) return JSON.parse(JSON.stringify(S)); try { return JSON.parse(localStorage.getItem(KEY)) || { v: 1, tx: [], plan: {}, del: {}, skip: {} }; } catch (e) { return { v: 1, tx: [], plan: {}, del: {}, skip: {} }; } },
     load(o, replace) { demo = false; const e = { v: 1, tx: [], plan: {}, del: {}, skip: {} }; o = o && Array.isArray(o.tx) ? { ...e, ...o } : e; if (!replace) read(); S = replace ? o : SoCore.merge(S, o); cur = pick = null; if ($("pgSo")) $("pgSo").innerHTML = ""; chart = null; save(); if (!$("pgSo").hidden) render(); },
     // Nhận bản đã gộp từ máy khác: giữ nguyên trang đang xem, không đẩy ngược lên lại.
