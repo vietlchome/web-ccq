@@ -129,7 +129,7 @@ const So = typeof window === "undefined" ? null : (() => {
   // Chỉ vá khi phiên gần nhất hai bên cùng có khớp giá nhau, vì lệch nghĩa là mã vừa điều chỉnh cổ tức.
   const Got = {}, hose = s => !!state.fundData[s] && (isStock(s) || /^(E1VF|FUE)/.test(s));
   async function pullVN(now1) {
-    if (document.hidden) return; const t0 = Date.now(), v = new Date(t0 + 7 * 36e5), h = v.getUTCHours() + v.getUTCMinutes() / 60, wd = v.getUTCDay(), open = wd > 0 && wd < 6 && h >= 9 && h < 15.05, today = dayOf(+v), L = [...new Set([...syms(), state.active, state.vs])].filter(s => s && hose(s) && (now1 || t0 - (Got[s] || 0) > GAP - 5e3)); if (!L.length) return;
+    if (document.hidden) return; const t0 = Date.now(), v = new Date(t0 + 7 * 36e5), h = v.getUTCHours() + v.getUTCMinutes() / 60, wd = v.getUTCDay(), open = wd > 0 && wd < 6 && h >= 9 && h < 15.05, today = dayOf(+v), L = [...new Set([...syms(), state.active, ...(window.SoSanh ? SoSanh.syms() : [])])].filter(s => s && hose(s) && (now1 || t0 - (Got[s] || 0) > GAP - 5e3)); if (!L.length) return;
     let mine = false, main = false; await Promise.all(L.map(async s => { Got[s] = t0; try {
       const n = Math.floor(t0 / 1000), r = await fetch(`https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=${s}&from=${n - 40 * 86400}&to=${n + 86400}`, { cache: "no-store", signal: AbortSignal.timeout(9000) }), k = await r.json(); if (!r.ok || k.s !== "ok") { Got[s] = t0 - GAP + 12e4; return; }
       const D0 = state.fundData[s], nw = SoCore.patchDaily(D0.rows, k.t.map((t, i) => [t * 1000, Math.round(k.c[i] * 1000)]), today, open); if (!nw) return; const was = Live[s] && Live[s].px;
@@ -137,12 +137,13 @@ const So = typeof window === "undefined" ? null : (() => {
       if (nw.rows) { D0.rows = nw.rows; const f = state.funds.find(x => x.symbol === s); if (f) f.lastDate = nw.rows[nw.rows.length - 1][0]; }
       if (nw.rows || nw.live !== was) { if (syms().includes(s)) mine = true; if (s === state.active || s === state.vs) main = main || (nw.rows ? 2 : 1); } } catch (e) { Got[s] = t0 - GAP + 12e4; } }));
     if (mine) { if ($("soDlg").open) { if (F && hose(F.sym)) sync(); } else if (!$("pgSo").hidden) render(1); }
+    if (window.SoSanh && L.some(s => SoSanh.syms().includes(s))) SoSanh.refresh();
     if (main === 2) { window.render(); renderDataStatus(state.funds, state.updatedAt); } else if (main) liveTick();
   }
   let refAt = 0; const hasLive = s => s === "BTC" || hose(s), hm = t => new Date(t).toTimeString().slice(0, 5), pxBtn = `<button class="lnk" data-a="px" data-pk="px">Cập nhật giá</button>`;
   async function refresh() {
     if (Date.now() - refAt < 5e3) return toast("Vừa cập nhật xong."); refAt = Date.now(); toast("Đang lấy giá…"); await Promise.all([pull(1), pullVN(1)]);
-    const L = [...new Set([...syms(), state.active, state.vs])].filter(s => s && hasLive(s)), bad = L.filter(s => s === "BTC" ? !(Live.BTC && Live.BTC.t >= refAt) : Got[s] < refAt - 1e3);
+    const L = [...new Set([...syms(), state.active, ...(window.SoSanh ? SoSanh.syms() : [])])].filter(s => s && hasLive(s)), bad = L.filter(s => s === "BTC" ? !(Live.BTC && Live.BTC.t >= refAt) : Got[s] < refAt - 1e3);
     toast(bad.length ? `Chưa lấy được giá ${bad.join(", ")}, tạm dùng giá lần trước.` : `Đã cập nhật giá lúc ${hm(Date.now())}.`);
   }
   const of = s => S.tx.filter(x => x.sym === s), pos = s => SoCore.position(of(s), rows(s));
@@ -484,7 +485,7 @@ const So = typeof window === "undefined" ? null : (() => {
       D.addEventListener("submit", e => { if (F && e.submitter && e.submitter.value === "ok") commit(); });
       Bk.init(); const both = () => { pull(); pullVN(); }; both(); setInterval(both, 60000); document.addEventListener("visibilitychange", both);
     },
-    pullVN, refresh, hasLive, show() { render(); pull(); pullVN(); }, has: () => S.tx.length > 0 && !demo, theme,
+    pullVN, refresh, hasLive, nice, show() { render(); pull(); pullVN(); }, has: () => S.tx.length > 0 && !demo, theme,
     dump() { if (!demo) return JSON.parse(JSON.stringify(S)); try { return JSON.parse(localStorage.getItem(KEY)) || { v: 1, tx: [], plan: {}, del: {}, skip: {} }; } catch (e) { return { v: 1, tx: [], plan: {}, del: {}, skip: {} }; } },
     load(o, replace) { demo = false; const e = { v: 1, tx: [], plan: {}, del: {}, skip: {} }; o = o && Array.isArray(o.tx) ? { ...e, ...o } : e; if (!replace) read(); S = replace ? o : SoCore.merge(S, o); cur = pick = null; if ($("pgSo")) $("pgSo").innerHTML = ""; chart = null; save(); if (!$("pgSo").hidden) render(); },
     // Nhận bản đã gộp từ máy khác: giữ nguyên trang đang xem, không đẩy ngược lên lại.
