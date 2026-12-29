@@ -31,8 +31,8 @@ const SyncCore = {
 if (typeof module !== "undefined") module.exports = { SyncCore };
 
 const DongBo = typeof window === "undefined" ? null : (() => {
-  // Địa chỉ Worker trên Cloudflare. Để trống thì nút Đồng bộ không hiện.
-  const URL0 = "", K = "dca_sync_v1", Kb = "dca_sync_base", $ = id => document.getElementById(id);
+  // Địa chỉ Worker trên Cloudflare (mã ở may-chu-dong-bo.js). Để trống thì nút Đồng bộ không hiện.
+  const URL0 = "https://dong-bo-ccq.vietlc.workers.dev", K = "dca_sync_v1", Kb = "dca_sync_base", $ = id => document.getElementById(id);
   let C = null, api = "", key = null, id = "", busy = false, again = false, tm = 0, last = 0, err = "", qr = null, D = null;
   const store = () => { try { localStorage.setItem(K, JSON.stringify(C)); } catch (e) {} };
   const local = () => ({ so: So.dump(), sym: JSON.parse(JSON.stringify(state.symParams || {})), favs: [...state.favs].sort(), sim: JSON.parse(JSON.stringify(MoPhong.dump())) });
