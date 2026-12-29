@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Đầu tư tích sản DCA</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="so.js?v=50"></script>
-<script src="mo-phong.js?v=50"></script>
+<script src="so.js?v=51"></script>
+<script src="mo-phong.js?v=51"></script>
+<script src="dong-bo.js?v=51"></script>
 <script src="engine.js?v=5"></script>
 <style>
   .ways{display:grid;gap:6px;margin-bottom:8px}
@@ -412,7 +413,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="so.css?v=50"><link rel="stylesheet" href="web.css?v=50"><link rel="stylesheet" href="giao-dien.css?v=50">
+<link rel="stylesheet" href="so.css?v=51"><link rel="stylesheet" href="web.css?v=51"><link rel="stylesheet" href="giao-dien.css?v=51">
 </head>
 <body>
 
@@ -427,6 +428,7 @@
         <div id="bellList" class="bell-list"></div>
       </div>
     </div>
+    <button id="btnSync" class="theme-btn" title="Dùng chung sổ giữa máy tính và điện thoại" hidden>Đồng bộ</button>
     <button id="btnExport" class="theme-btn" title="Tải toàn bộ thiết lập (tham số từng mã, quỹ yêu thích, giao diện) ra một file JSON — để backup hoặc mang sang máy khác">Xuất</button>
     <button id="btnImport" class="theme-btn" title="Nạp lại thiết lập từ file JSON đã xuất">Nhập</button>
     <input type="file" id="cfgFile" accept="application/json,.json" hidden>
@@ -4102,7 +4104,7 @@ async function loadAll() {
   let first = null; try { first = localStorage.getItem("dca_active"); } catch (e) {}
   setActive(idx.funds.some(f => f.symbol === first) ? first : idx.funds.some(f => f.symbol === "E1VFVN30") ? "E1VFVN30" : idx.funds[0].symbol);
   state.fx = idx.fx && idx.fx.USDVND ? idx.fx : null;
-  bootPlan(); So.init(); MoPhong.init(); bootNav();
+  bootPlan(); const h0 = location.hash; if (/^#noi=/.test(h0)) history.replaceState(null, "", location.pathname + "#so-cua-toi"); So.init(); MoPhong.init(); bootNav(); DongBo.init(h0);
 }
 
 // ---------- điều hướng ----------

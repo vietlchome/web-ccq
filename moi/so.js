@@ -144,7 +144,7 @@ const So = typeof window === "undefined" ? null : (() => {
   const planT = (p, s) => `${nat(p.base, s)}, ${cycleShort({ dcaDays: p.days, dcaWeekday: p.wd }, p.spw || 5).toLowerCase()}, ${WAYS4[wayOf({ buyMode: p.mode, enableMult: p.mult })][0].slice(4).toLowerCase()}${p.mult ? `, tối đa x${nf2.format(p.cap)}` : ""}`;
   const mulOf = x => x.t === "mua" && x.base ? x.amt / x.base : null;
 
-  function save() { if (demo) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Trình duyệt không lưu được sổ. Hãy bấm Xuất để giữ một bản."); } Bk.auto(); }
+  function save() { if (demo) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Trình duyệt không lưu được sổ. Hãy bấm Xuất để giữ một bản."); } Bk.auto(); if (window.DongBo) DongBo.poke(); }
   function read() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.tx)) S = { v: 1, plan: {}, del: {}, skip: {}, ...o }; let fix = 0; for (const k in S.plan) if (!S.plan[k].since) { S.plan[k].since = todayISO(); fix = 1; } if (fix) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   // ---------- gợi ý hôm nay ----------
@@ -167,7 +167,7 @@ const So = typeof window === "undefined" ? null : (() => {
     keep = soft && chart && cur ? chart.timeScale().getVisibleRange() : null;
     const R = $("pgSo"); if (!R || !booted) return;
     if (!syms().length) { R.innerHTML = `<div class="soempty"><h2>Sổ giao dịch</h2><p>Ghi lại những lần mua thật của bạn. Sổ sẽ tính giá vốn, lãi lỗ, đánh dấu từng lệnh lên biểu đồ và nhắc kỳ mua tới nên mua bao nhiêu.</p>
-      <div class="btns"><button class="btn pri" data-a="dau">Tôi đang có sẵn, nhập vị thế</button><button class="btn" data-a="dky">Tôi đã mua đều đặn, nhập một lượt</button><button class="btn" data-a="mua">Ghi một lệnh</button><button class="btn" data-a="demo">Xem thử sổ mẫu</button></div>
+      <div class="btns"><button class="btn pri" data-a="dau">Tôi đang có sẵn, nhập vị thế</button><button class="btn" data-a="dky">Tôi đã mua đều đặn, nhập một lượt</button><button class="btn" data-a="mua">Ghi một lệnh</button><button class="btn" data-a="sync">Sổ đã có ở máy khác</button><button class="btn" data-a="demo">Xem thử sổ mẫu</button></div>
       <p class="muted">Sổ chỉ nằm trong trình duyệt này, không gửi đi đâu.</p></div>`; chart = null; return; }
     if (cur !== "*" && !syms().includes(cur)) cur = null; 
     const L = syms().map(s => { const q = pos(s), n = now(s), px = n.px, f = usd(s) ? fx() : 1; return { s, q, px, n, val: q.qty * px, v: q.qty * px * f, c: q.cost * f, r: q.real * f, a: advice(s) }; }).sort((a, b) => b.v - a.v);
@@ -458,7 +458,7 @@ const So = typeof window === "undefined" ? null : (() => {
       if (state.active === s) setParams(paramsForSym(s, readLastParams())); else state.vs = state.vs === s ? null : state.vs; if (state.active === s) window.render(); else setActive(s); showPage("chart"); }
     else if (a === "edit") { const x = S.tx.find(t => t.id === id); if (x) form({ ...SoCore.resolve(x, rows(x.sym)), auto: x.auto }); }
     else if (a === "del") { const x = S.tx.find(t => t.id === id); if (!x) return; S.tx = S.tx.filter(t => t !== x); S.del[id] = Date.now(); if (!S.tx.some(t => t.sym === x.sym) && !demo) delete S.plan[x.sym]; const p = planOf(x.sym); save(); render(); toast(`Đã xoá lệnh ngày ${dmy(x.d)}.`, () => { delete S.del[id]; x.u = Date.now(); S.tx.push(x); if (!S.plan[x.sym]) S.plan[x.sym] = p; cur = x.sym; save(); render(); }); }
-    else if (a === "all") { all = true; logT(cur, pos(cur)); } else if (a === "demo") mkDemo(); else if (a === "undemo") { demo = false; S = { v: 1, tx: [], plan: {}, del: {}, skip: {} }; cur = pick = null; read(); $("pgSo").innerHTML = ""; render(); }
+    else if (a === "all") { all = true; logT(cur, pos(cur)); } else if (a === "demo") mkDemo(); else if (a === "sync") DongBo.open(); else if (a === "undemo") { demo = false; S = { v: 1, tx: [], plan: {}, del: {}, skip: {} }; cur = pick = null; read(); $("pgSo").innerHTML = ""; render(); }
     else if (a === "exp") { exportConfig(); render(); } else if (a === "pickdir") Bk.pick(); else if (a === "allow") Bk.allow();
     else if (a === "snap") { const s = await Bk.op("snaps", "readonly", o => o.get($("soSnap").value)); if (s) { state._cfgBackup = collectConfig(); applyConfig(s, true); showCfgMsg("Đã quay về bản đã lưu.", false, true); } }
   }
@@ -477,6 +477,8 @@ const So = typeof window === "undefined" ? null : (() => {
     pullVN, show() { render(); pull(); pullVN(); }, has: () => S.tx.length > 0 && !demo, theme,
     dump() { if (!demo) return JSON.parse(JSON.stringify(S)); try { return JSON.parse(localStorage.getItem(KEY)) || { v: 1, tx: [], plan: {}, del: {}, skip: {} }; } catch (e) { return { v: 1, tx: [], plan: {}, del: {}, skip: {} }; } },
     load(o, replace) { demo = false; const e = { v: 1, tx: [], plan: {}, del: {}, skip: {} }; o = o && Array.isArray(o.tx) ? { ...e, ...o } : e; if (!replace) read(); S = replace ? o : SoCore.merge(S, o); cur = pick = null; if ($("pgSo")) $("pgSo").innerHTML = ""; chart = null; save(); if (!$("pgSo").hidden) render(); },
+    // Nhận bản đã gộp từ máy khác: giữ nguyên trang đang xem, không đẩy ngược lên lại.
+    syncLoad(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} if (demo) return; S = { v: 1, plan: {}, del: {}, skip: {}, ...o }; if (cur && cur !== "*" && !syms().includes(cur)) { cur = pick = null; } if ($("pgSo").hidden || $("soDlg").open) return; if (!$("soSide") || !syms().length) { $("pgSo").innerHTML = ""; chart = null; render(); } else render(1); },
     exported() { Bk.mark(todayISO()); },
     // Cho trang Mô phỏng: mỗi mã đang có bao nhiêu và trung bình mỗi tháng kế hoạch chi bao nhiêu (tiền gốc của mã).
     forecast() { if (demo) return []; return syms().map(s => { const p = planOf(s), r = rows(s), end = r[r.length - 1][0], from = Math.max(r[0][0], end - 5 * 31557600000), mo = Math.max(1, (end - from) / (864e5 * 30.4375)), wk = p.base * (p.spw || 5) / p.days * (365.25 / 7 / 12);

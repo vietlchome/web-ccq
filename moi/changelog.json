@@ -1,6 +1,10 @@
 [
   {
     "date": "2026-12-29",
+    "msg": "Bản mới chạy thử song song với bản cũ. Thiết lập hai bản tách riêng"
+  },
+  {
+    "date": "2026-12-29",
     "msg": "Thử kế hoạch: thử bỏ các lần mua lúc giá đắt nhất (top 10, 20, 30%), so ba cách bằng tổng tiền cuối kỳ"
   },
   {
