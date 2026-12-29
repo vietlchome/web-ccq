@@ -1,0 +1,130 @@
+[
+  {
+    "date": "2026-12-29",
+    "msg": "Thử kế hoạch: thử bỏ các lần mua lúc giá đắt nhất (top 10, 20, 30%), so ba cách bằng tổng tiền cuối kỳ"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Cổ phiếu và ETF có giá trong phiên, tự cập nhật mỗi phút trong giờ giao dịch"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Thêm trang Mô phỏng: từ tài sản và kế hoạch trong sổ, web gợi ý mức sinh lời mỗi năm và cho kéo số năm để xem sau này có bao nhiêu tiền"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Giao diện mới: nền sáng xanh nhạt, nền tối gọn. Sổ giao dịch có trang chung gồm tổng giá trị, kỳ này cần mua, tiền dự phòng và bảng tài sản"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Mọi trang theo một chuẩn thiết kế: cỡ chữ, khoảng cách, nút, ô. Sổ giao dịch: cột trái gọn lại thành danh sách tài sản và ô tiền dự phòng"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Kết quả thử có 8 ô chính: thêm so với mua đều, giá vốn trung bình, lúc lỗ nặng nhất, số lần mua, và 4 ô tiền phải chuẩn bị"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Mua thêm lúc rẻ còn 3 mức Nhẹ, Vừa, Mạnh và Tự nhập. Mỗi loại tài sản (quỹ, cổ phiếu, vàng, BTC) có bộ số riêng, chọn từ dữ liệu thật"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Cạnh giá có nhãn cho biết giá đang thuộc nhóm rẻ nhất hay đắt nhất bao nhiêu % trong 10 năm. Biểu đồ bỏ tô nền vùng rẻ, nền sáng dịu hơn"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Ghi thẳng cần bao nhiêu tiền dự phòng, đang có đủ hay còn thiếu, và mất bao lâu để bù lại. Bảng dùng chung các mức Rất nhẹ, Nhẹ, Vừa, Mạnh với phần Cách mua"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Bỏ được một mã khỏi sổ, có nút hoàn tác"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Chọn mức mua vừa túi tiền: mỗi mức cần dằn túi bao nhiêu và lợi thêm bao nhiêu"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Xem kế hoạch chạy qua các cú sập lớn từng có. Sổ theo dõi tiền dự phòng còn đủ mua thêm bao lâu"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Mọi trang dùng giá BTC trực tiếp, mỗi phút một lần; giá đóng cửa các ngày gần nhất lấy lại cho đúng"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Bấm thẳng vào tên mã để đổi mã. Tiền dự phòng hiện theo khoảng thường gặp – xấu nhất. Thêm dấu ? giải thích ngắn"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Gợi ý mua BTC tính theo giá trực tiếp. Sửa lỗi bảng và nút nhảy kích thước khi bấm chọn"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Sổ dùng giá BTC trực tiếp. Nhập vị thế chọn Lãi hoặc Lỗ, không cần gõ dấu trừ"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Nhập vị thế có sẵn bằng giá vốn trung bình, tổng số đang giữ và % lãi lỗ. Sửa lỗi đọc nhầm số USD từ 1.000 trở lên"
+  },
+  {
+    "date": "2026-12-29",
+    "msg": "Màu mới: vùng rẻ xanh nhạt, rất rẻ xanh đậm. Sổ hiện điểm mua kèm số x trên biểu đồ, nhắc ghi bù các kỳ quên nhập"
+  },
+  {
+    "date": "2026-12-28",
+    "msg": "Thêm Sổ giao dịch: ghi lệnh lẻ hoặc cả loạt định kỳ, lãi lỗ cả danh mục và từng tài sản, lệnh thật trên biểu đồ, tự sao lưu"
+  },
+  {
+    "date": "2026-12-28",
+    "msg": "Kiểm tra vốn: nhập tiền để dành và tiền dự phòng, web cho biết có theo nổi kế hoạch không và cách sửa"
+  },
+  {
+    "date": "2026-12-28",
+    "msg": "Giao diện mới: so 4 cách mua cùng lúc, biểu đồ tô vùng giá rẻ, bỏ bảng tuỳ chỉnh dài, mỗi ý một nút"
+  },
+  {
+    "date": "2026-12-28",
+    "msg": "Sửa EMA200 ở bảng Vùng giá cho quỹ có NAV thưa (TBLF, EVESG...)"
+  },
+  {
+    "date": "2026-12-28",
+    "msg": "DCA theo thứ trong tuần, khoá ngày bắt đầu, ngày kết thúc tự theo dữ liệu mới"
+  },
+  {
+    "date": "2026-07-15",
+    "msg": "Thêm nút chuông hiển thị nhật ký cập nhật gần đây"
+  },
+  {
+    "date": "2026-07-15",
+    "msg": "Thêm 5 ETF phổ biến vào danh sách theo dõi"
+  },
+  {
+    "date": "2026-07-15",
+    "msg": "Chỉnh màu nhãn \"MUA MẠNH\" cho rõ trên nền sáng"
+  },
+  {
+    "date": "2026-07-15",
+    "msg": "Cho phép kéo và cuộn trục giá trên biểu đồ theo kiểu TradingView"
+  },
+  {
+    "date": "2026-07-15",
+    "msg": "Sửa cách tính beta (độ trễ định giá), thêm cột lợi nhuận 5 năm và tooltip theo nền sáng/tối"
+  },
+  {
+    "date": "2026-07-14",
+    "msg": "Thêm chế độ nền sáng/tối"
+  },
+  {
+    "date": "2026-07-14",
+    "msg": "Thêm giá vàng để so sánh với NAV các quỹ"
+  },
+  {
+    "date": "2026-07-14",
+    "msg": "Căn chỉnh lưới KPI và nhóm quỹ cho thẳng hàng"
+  },
+  {
+    "date": "2026-07-14",
+    "msg": "Ra mắt web theo dõi DCA EMA200 cho chứng chỉ quỹ"
+  }
+]
