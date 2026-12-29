@@ -1,6 +1,10 @@
 [
   {
     "date": "2026-12-29",
+    "msg": "Giá và đồng bộ tự cập nhật 10 phút một lần. Cần ngay thì bấm Cập nhật giá hoặc Đồng bộ ngay"
+  },
+  {
+    "date": "2026-12-29",
     "msg": "Đồng bộ sổ giữa máy tính và điện thoại bằng một mã, không cần đăng nhập"
   },
   {
@@ -13,7 +17,7 @@
   },
   {
     "date": "2026-12-29",
-    "msg": "Cổ phiếu và ETF có giá trong phiên, tự cập nhật mỗi phút trong giờ giao dịch"
+    "msg": "Cổ phiếu và ETF có giá trong phiên, tự cập nhật trong giờ giao dịch"
   },
   {
     "date": "2026-12-29",
@@ -57,7 +61,7 @@
   },
   {
     "date": "2026-12-29",
-    "msg": "Mọi trang dùng giá BTC trực tiếp, mỗi phút một lần; giá đóng cửa các ngày gần nhất lấy lại cho đúng"
+    "msg": "Mọi trang dùng giá BTC trực tiếp; giá đóng cửa các ngày gần nhất lấy lại cho đúng"
   },
   {
     "date": "2026-12-29",

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Đầu tư tích sản DCA</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="so.js?v=52"></script>
-<script src="mo-phong.js?v=52"></script>
-<script src="dong-bo.js?v=52"></script>
+<script src="so.js?v=53"></script>
+<script src="mo-phong.js?v=53"></script>
+<script src="dong-bo.js?v=53"></script>
 <script src="engine.js?v=5"></script>
 <style>
   .ways{display:grid;gap:6px;margin-bottom:8px}
@@ -413,7 +413,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="so.css?v=52"><link rel="stylesheet" href="web.css?v=52"><link rel="stylesheet" href="giao-dien.css?v=52">
+<link rel="stylesheet" href="so.css?v=53"><link rel="stylesheet" href="web.css?v=53"><link rel="stylesheet" href="giao-dien.css?v=53">
 </head>
 <body>
 
@@ -1964,7 +1964,7 @@ function renderHead(rows, p) {
   const z = !ok ? ["", "Chưa đủ dữ liệu để xếp vùng giá"] : st.below && st.belowW ? ["z2", `Rất rẻ: dưới EMA200 ngày ${nf2.format(-st.pctD)}%, dưới EMA200 tuần ${nf2.format(-st.pctW)}%`] : st.below ? ["z1", `Đang rẻ hơn EMA200 ngày ${nf2.format(-st.pctD)}%`] : ["", `Cao hơn EMA200 ngày ${nf2.format(st.pctD)}%`];
   const vsP = document.body.dataset.page === "vs", V = vsActive(), rk = ok ? cheapRank(rows, st.nav) : "";
   if (el("cfgT")) el("cfgT").textContent = vsP ? "Mua thế nào" : `Mua ${sym} thế nào`;
-  el("symHead").innerHTML = `<h2><button class="symb" data-pk="fund" title="Bấm để đổi mã">${sym}</button></h2>${vsP ? `<span class="nmv">so với</span><h2><button class="symb v2" data-pk="vs" title="Bấm để đổi mã so sánh">${V || "chọn mã"}</button></h2>${V ? `<button class="btn" data-pk="x">Bỏ so sánh</button>` : ""}` : ""}<span class="p">${fmtMoney(st.nav)}</span><span class="zt ${z[0]}">${z[1]}</span>${ok && !V && rk ? `<span class="zt ${rankCls(rk)}">${rk}</span>${hp("Mỗi ngày web đo giá cách EMA200 ngày bao nhiêu %, rồi xếp hạng tất cả các ngày. Không xếp theo giá tuyệt đối, vì giá tăng dần theo năm nên giá cũ gần như luôn thấp hơn.")}` : ""}<span class="nm">${escAttr(fd.name || "")}, ${st.live ? `giá trực tiếp lúc ${new Date(st.live).toTimeString().slice(0, 5)}` : `giá ngày ${fmtDate(st.date)}${sym === "BTC" && So.tried() ? ", chưa lấy được giá trực tiếp" : ""}`}</span>`;
+  el("symHead").innerHTML = `<h2><button class="symb" data-pk="fund" title="Bấm để đổi mã">${sym}</button></h2>${vsP ? `<span class="nmv">so với</span><h2><button class="symb v2" data-pk="vs" title="Bấm để đổi mã so sánh">${V || "chọn mã"}</button></h2>${V ? `<button class="btn" data-pk="x">Bỏ so sánh</button>` : ""}` : ""}<span class="p">${fmtMoney(st.nav)}</span><span class="zt ${z[0]}">${z[1]}</span>${ok && !V && rk ? `<span class="zt ${rankCls(rk)}">${rk}</span>${hp("Mỗi ngày web đo giá cách EMA200 ngày bao nhiêu %, rồi xếp hạng tất cả các ngày. Không xếp theo giá tuyệt đối, vì giá tăng dần theo năm nên giá cũ gần như luôn thấp hơn.")}` : ""}<span class="nm">${escAttr(fd.name || "")}, ${st.live ? `giá trực tiếp lúc ${new Date(st.live).toTimeString().slice(0, 5)}` : `giá ngày ${fmtDate(st.date)}${sym === "BTC" && So.tried() ? ", chưa lấy được giá trực tiếp" : ""}`}${So.hasLive(sym) ? ` <button class="lnk" data-pk="px">Cập nhật giá</button>` : ""}</span>`;
   renderPlan(p);
 }
 const hp = t => `<button type="button" class="hp" aria-label="Giải thích" data-tip="${escAttr(t)}">?</button>`;
@@ -4044,7 +4044,7 @@ function initFundPicker() {
     onPick: sym => { setVs(sym); showPage("vs", true); } });
   // ô tìm chỉ hiện ngay tại tên mã khi bấm vào tên
   for (const id of ["fundSearch", "vsSearch"]) el(id).addEventListener("blur", () => setTimeout(() => el(id).parentNode.classList.remove("open"), 170));
-  el("symHead").addEventListener("click", e => { const b = e.target.closest("[data-pk]"); if (!b) return; if (b.dataset.pk === "x") return showPage("chart"); openPick(b.dataset.pk); });
+  el("symHead").addEventListener("click", e => { const b = e.target.closest("[data-pk]"); if (!b) return; if (b.dataset.pk === "x") return showPage("chart"); if (b.dataset.pk === "px") return So.refresh(); openPick(b.dataset.pk); });
   el("vsSearch").addEventListener("blur", () => setTimeout(syncVsBox, 160));
   el("vsClear").addEventListener("click", () => showPage("chart"));
 }

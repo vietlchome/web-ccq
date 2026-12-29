@@ -59,7 +59,8 @@ const DongBo = typeof window === "undefined" ? null : (() => {
     } catch (e) { err = navigator.onLine === false ? "Đang mất mạng. Có mạng lại sẽ tự gửi." : e.name === "OperationError" ? "Mã không khớp với dữ liệu trên máy chủ." : e.name === "TimeoutError" || e.name === "TypeError" ? "Chưa nối được máy chủ, sẽ tự thử lại." : e.message; }
     finally { busy = false; paint(); if (again) { again = false; poke(); } }
   }
-  const poke = () => { if (!C) return; clearTimeout(tm); tm = setTimeout(run, 1200); };
+  const poke = () => { if (!C) return; clearTimeout(tm); tm = setTimeout(() => { tm = 0; run(); }, 1200); };
+  const dirty = () => { const b = base(); return !!tm || !b || norm(local()) !== norm(b); };
   async function use(code, fresh) { C = { code, t: Date.now() }; store(); localStorage.removeItem(Kb); key = await SyncCore.key(code); id = await SyncCore.id(code); await run(); if (err && !fresh) return false; return !err; }
   function off() { C = null; key = null; qr = null; clearTimeout(tm); try { localStorage.removeItem(K); localStorage.removeItem(Kb); } catch (e) {} paint(); }
   const link = () => location.origin + location.pathname + "#noi=" + C.code;
@@ -70,7 +71,7 @@ const DongBo = typeof window === "undefined" ? null : (() => {
   function loadQr() { return qr || (qr = new Promise((ok, no) => { if (window.qrcode) return ok(); const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"; s.integrity = "sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k"; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => { qr = null; no(); }; document.head.append(s); })); }
   function open(join) {
     const file = `<p class="dbf">Hoặc chuyển bằng file: <button type="button" class="lnk" data-d="exp">Xuất</button> <button type="button" class="lnk" data-d="imp">Nhập</button></p>`;
-    D.innerHTML = C ? `<h2>Đồng bộ giữa các máy</h2><p id="dbS"></p><div class="dbq" id="dbQ"></div><p>Mở camera điện thoại quét mã trên, hoặc mở web ở máy kia, bấm Đồng bộ rồi nhập mã này:</p><p class="dbc"><b>${SyncCore.show(C.code)}</b><button type="button" class="btn" data-d="copy">Chép mã</button></p><p class="dbw">Ai có mã này đều xem và sửa được sổ, nên đừng gửi cho người khác. Hãy cất mã ở nơi an toàn.</p><div class="btns"><button type="button" class="btn pri" data-d="x">Xong</button><button type="button" class="btn" data-d="now">Đồng bộ ngay</button><button type="button" class="btn" data-d="off">Ngắt máy này</button></div>${file}`
+    D.innerHTML = C ? `<h2>Đồng bộ giữa các máy</h2><p id="dbS"></p><div class="dbq" id="dbQ"></div><p>Mở camera điện thoại quét mã trên, hoặc mở web ở máy kia, bấm Đồng bộ rồi nhập mã này:</p><p class="dbc"><b>${SyncCore.show(C.code)}</b><button type="button" class="btn" data-d="copy">Chép mã</button></p><p class="dbw">Máy tự đồng bộ khi mở web, khi ghi lệnh và 10 phút một lần. Ai có mã này đều xem và sửa được sổ, nên đừng gửi cho người khác. Hãy cất mã ở nơi an toàn.</p><div class="btns"><button type="button" class="btn pri" data-d="x">Xong</button><button type="button" class="btn" data-d="now">Đồng bộ ngay</button><button type="button" class="btn" data-d="off">Ngắt máy này</button></div>${file}`
       : join ? `<h2>Nối máy này vào sổ của bạn?</h2><p>Sổ và kế hoạch sẽ giống hệt máy kia. Nếu máy này đã có sẵn lệnh thì hai bên được gộp lại, không mất lệnh nào.</p><p id="dbE" class="neg"></p><div class="btns"><button type="button" class="btn pri" data-d="join" data-c="${join}">Nối máy này</button><button type="button" class="btn" data-d="x">Thôi</button></div>`
       : `<h2>Đồng bộ giữa các máy</h2><p>Ghi lệnh ở máy nào thì máy kia tự có. Không cần đăng nhập. Sổ được mã hoá trên máy bạn trước khi gửi đi, máy chủ không đọc được.</p><div class="btns"><button type="button" class="btn pri" data-d="on">Bật đồng bộ ở máy này</button></div><p class="dbo">Đã bật ở máy khác? Nhập mã của máy đó:</p><div class="dbi"><input id="dbI" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Mã đồng bộ"><button type="button" class="btn" data-d="code">Nối</button></div><p id="dbE" class="neg"></p>${file}`;
     if (!D.open) D.showModal(); paint();
@@ -93,7 +94,9 @@ const DongBo = typeof window === "undefined" ? null : (() => {
       try { api = (localStorage.getItem("dca_sync_url") || URL0).replace(/\/+$/, ""); } catch (e) { api = URL0; } if (!api || !crypto.subtle) return paint();
       D = document.createElement("dialog"); D.id = "dbDlg"; document.body.append(D); D.addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (b) act(b); }); $("btnSync").onclick = () => open();
       try { C = JSON.parse(localStorage.getItem(K)); } catch (e) {} if (C && !SyncCore.clean(C.code)) C = null; if (C) { key = await SyncCore.key(C.code); id = await SyncCore.id(C.code); run(); } paint();
-      setInterval(() => { if (!document.hidden) run(); }, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); else if (C) { clearTimeout(tm); run(); } }); window.addEventListener("online", run);
+      // Nhịp: ghi lệnh thì gửi ngay; mở trang thì hỏi; đang mở thì 10 phút hỏi một lần; rời trang chỉ gửi khi còn thay đổi chưa gửi.
+      let ask = Date.now(); const see = gap => { if (!C || document.hidden || Date.now() - Math.max(ask, last) < gap) return; ask = Date.now(); run(); };
+      setInterval(() => see(err ? 12e4 : 6e5), 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) see(6e4); else if (C && dirty()) { clearTimeout(tm); tm = 0; run(); } }); window.addEventListener("online", run);
       const c = /^#noi=/.test(hash || "") && SyncCore.clean(hash.slice(5)); if (c && (!C || C.code !== c)) { if (C) off(); open(c); }
     },
   };
