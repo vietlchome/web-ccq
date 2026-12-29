@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Đầu tư tích sản DCA</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="so.js?v=60"></script>
-<script src="mo-phong.js?v=60"></script>
-<script src="dong-bo.js?v=60"></script>
-<script src="so-sanh-2-ma.js?v=60"></script>
-<script src="vung-gia.js?v=60"></script>
+<script src="so.js?v=61"></script>
+<script src="mo-phong.js?v=61"></script>
+<script src="dong-bo.js?v=61"></script>
+<script src="so-sanh-2-ma.js?v=61"></script>
+<script src="vung-gia.js?v=61"></script>
+<script src="xep-hang.js?v=61"></script>
 <script src="engine.js?v=5"></script>
 <style>
   .ways{display:grid;gap:6px;margin-bottom:8px}
@@ -415,13 +416,13 @@
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="so.css?v=60"><link rel="stylesheet" href="web.css?v=60"><link rel="stylesheet" href="giao-dien.css?v=60">
+<link rel="stylesheet" href="so.css?v=61"><link rel="stylesheet" href="web.css?v=61"><link rel="stylesheet" href="giao-dien.css?v=61">
 </head>
 <body>
 
 <header>
   <h1>Tích sản</h1>
-  <nav class="nav" aria-label="Trang"><button data-p="so">Sổ giao dịch</button><button data-p="chart">Thử kế hoạch</button><button data-p="sim">Mô phỏng</button><button data-p="vs">So sánh 2 mã</button><button data-p="zone">Vùng giá</button><button data-p="rank">Xếp hạng quỹ</button></nav>
+  <nav class="nav" aria-label="Trang"><button data-p="so">Sổ giao dịch</button><button data-p="zone">Vùng giá</button><button data-p="vs" class="g">So sánh 2 mã</button><button data-p="rank">Xếp hạng quỹ</button><button data-p="chart" class="g">Thử kế hoạch</button><button data-p="sim">Mô phỏng</button></nav>
   <div class="header-actions">
     <div class="bell-wrap">
       <button id="bellToggle" class="theme-btn bell-btn" title="Cập nhật gần đây">Có gì mới<span id="bellDot" class="bell-dot"></span></button>
@@ -452,8 +453,10 @@
 <div class="page" id="pgSim" hidden></div>
 <div class="page" id="pgVs" hidden></div>
 <div class="page" id="pgZone" hidden></div>
+<div class="page" id="pgRank" hidden></div>
 <div class="page" id="pgChart">
 <div class="planw card" id="cfg">
+  <div class="cfgS"><span id="cfgSum"></span><button type="button" class="btn" id="cfgOpen" aria-expanded="false">Đổi kế hoạch</button></div>
   <div class="grps">
     <fieldset class="gr"><legend><span id="cfgT">Mua thế nào</span></legend>
       <label class="fl"><span id="buyTxtL">Mỗi lần mua <button type="button" class="hp" aria-label="Giải thích" data-tip="Mức mua thường, gọi là x1. Khi giá rẻ, số này được nhân lên theo Cách mua.">?</button></span><span class="un"><input id="buyTxt" inputmode="decimal" autocomplete="off"><i class="ccy"></i></span></label>
@@ -544,15 +547,13 @@
       <span style="color:var(--text)">— <b id="legendVal">NAV</b></span><span class="orangec">— <b>EMA200 ngày</b> <span id="legEma"></span></span><span class="purplec">- - <b>EMA200 tuần</b> <span id="legEmaW"></span></span><span class="blue">— <b>Giá vốn TB</b></span><span class="pos">● <b>Lần mua</b></span><span id="tagNote" hidden></span>
     </div>
     </section>
-    <section class="cap card" id="capBox"></section>
-    <section class="wc card" id="wayCmp"></section>
-    <section class="wc card" id="topCmp"></section>
     <div class="sub2"><h2 id="selT"></h2><button class="btn" id="moreBtn">Xem đủ số liệu</button></div>
     <div class="kpis" id="resultKpis"></div>
-    <div id="cashBox"></div>
     <div class="statgroups" id="resultGroups"></div>
-    <div class="sub2" id="aboutT"><h2></h2></div>
-    <div class="statgroups" id="aboutGroups"></div>
+    <section class="wc card" id="wayCmp"></section>
+    <details class="card fold" id="fCap"><summary><h2>Cần bao nhiêu tiền dự phòng?</h2><span id="fCapA"></span></summary><section class="cap" id="capBox"></section><div id="cashBox"></div></details>
+    <details class="card fold" id="fTop"><summary><h2>Căn để tránh mua đắt có lợi không?</h2><span id="fTopA"></span></summary><section class="wc" id="topCmp"></section></details>
+    <details class="card fold" id="fAbout"><summary id="aboutT"><h2></h2><span>Tăng trưởng, chỉ số, danh mục</span></summary><div class="statgroups" id="aboutGroups"></div></details>
     </div>
   </div>
 </div>
@@ -1858,7 +1859,7 @@ function render() {
   }
   el("aboutGroups").innerHTML = benchmarkTable() + fundStatCard() + holdingsPanel();
   el("aboutT").firstElementChild.textContent = "Về " + sym;
-  renderCap(rows, p); renderWays(rows, p, bt); renderTop(rows, p, bt); el("selT").textContent = "Kết quả của cách " + WAYS4[wayOf(p)][0].replace(" · ", ": ");
+  renderCap(rows, p); renderWays(rows, p, bt); renderTop(rows, p, bt); el("fCapA").textContent = el("verd").textContent; { const b = el("topCmp").querySelector("p b"); el("fTopA").textContent = b ? b.textContent.replace(/\.$/, "") : ""; el("fTop").hidden = el("topCmp").hidden; } el("selT").textContent = "Kết quả của cách " + WAYS4[wayOf(p)][0].replace(" · ", ": ");
   // Quản trị vốn đứng ĐẦU, ngay dưới dải KPI — đây là cụm quyết định
   // bạn có chạy nổi cấu hình hay không, nên đọc trước mọi thứ khác.
   el("resultGroups").innerHTML = capitalCard + groups;
@@ -1968,7 +1969,7 @@ function renderHead(rows, p) {
   const z = !ok ? ["", "Chưa đủ dữ liệu để xếp vùng giá"] : st.below && st.belowW ? ["z2", `Rất rẻ: dưới EMA200 ngày ${nf2.format(-st.pctD)}%, dưới EMA200 tuần ${nf2.format(-st.pctW)}%`] : st.below ? ["z1", `Đang rẻ hơn EMA200 ngày ${nf2.format(-st.pctD)}%`] : ["", `Cao hơn EMA200 ngày ${nf2.format(st.pctD)}%`];
   const vsP = document.body.dataset.page === "vs", V = vsActive(), rk = ok ? cheapRank(rows, st.nav) : "";
   if (el("cfgT")) el("cfgT").textContent = vsP ? "Mua thế nào" : `Mua ${sym} thế nào`;
-  el("symHead").innerHTML = `<h2><button class="symb" data-pk="fund" title="Bấm để đổi mã">${sym}</button></h2>${vsP ? `<span class="nmv">so với</span><h2><button class="symb v2" data-pk="vs" title="Bấm để đổi mã so sánh">${V || "chọn mã"}</button></h2>${V ? `<button class="btn" data-pk="x">Bỏ so sánh</button>` : ""}` : ""}<span class="p">${fmtMoney(st.nav)}</span><span class="zt ${z[0]}">${z[1]}</span>${ok && !V && rk ? `<span class="zt ${rankCls(rk)}">${rk}</span>${hp("Mỗi ngày web đo giá cách EMA200 ngày bao nhiêu %, rồi xếp hạng tất cả các ngày. Không xếp theo giá tuyệt đối, vì giá tăng dần theo năm nên giá cũ gần như luôn thấp hơn.")}` : ""}<span class="nm">${escAttr(fd.name || "")}, ${st.live ? `giá trực tiếp lúc ${new Date(st.live).toTimeString().slice(0, 5)}` : `giá ngày ${fmtDate(st.date)}${sym === "BTC" && So.tried() ? ", chưa lấy được giá trực tiếp" : ""}`}${So.hasLive(sym) ? ` <button class="lnk" data-pk="px">Cập nhật giá</button>` : ""} <button class="lnk" data-pk="cmp">So với mã khác</button></span>`;
+  el("symHead").innerHTML = `<h2><button class="symb" data-pk="fund" title="Bấm để đổi mã">${sym}</button></h2>${vsP ? `<span class="nmv">so với</span><h2><button class="symb v2" data-pk="vs" title="Bấm để đổi mã so sánh">${V || "chọn mã"}</button></h2>${V ? `<button class="btn" data-pk="x">Bỏ so sánh</button>` : ""}` : ""}<span class="p">${fmtMoney(st.nav)}</span><span class="zt ${z[0]}">${z[1]}</span>${ok && !V && rk ? `<span class="zt ${rankCls(rk)}">${rk}</span>${hp("Mỗi ngày web đo giá cách EMA200 ngày bao nhiêu %, rồi xếp hạng tất cả các ngày. Không xếp theo giá tuyệt đối, vì giá tăng dần theo năm nên giá cũ gần như luôn thấp hơn.")}` : ""}<span class="nm">${escAttr(So.nice(fd.name || ""))}, ${st.live ? `giá trực tiếp lúc ${new Date(st.live).toTimeString().slice(0, 5)}` : `giá ngày ${fmtDate(st.date)}${sym === "BTC" && So.tried() ? ", chưa lấy được giá trực tiếp" : ""}`}${So.hasLive(sym) ? ` <button class="lnk" data-pk="px">Cập nhật giá</button>` : ""} <button class="lnk" data-pk="cmp">So với mã khác</button></span>`;
   renderPlan(p);
 }
 const hp = t => `<button type="button" class="hp" aria-label="Giải thích" data-tip="${escAttr(t)}">?</button>`;
@@ -2000,6 +2001,7 @@ function renderPlan(p) {
   el("ownDate").hidden = !!p.startRoll; el("lumpOpts").hidden = !(p.lumpsum > 0); el("targetUnit").hidden = p.targetMode === "qty";
   el("way4").innerHTML = WAYS4.map((x, i) => `<button role="radio" aria-checked="${i === w}" data-w="${i}"><b>${x[0].slice(4)}</b><small>${x[1]}</small></button>`).join("");
   el("multBox").hidden = !p.enableMult;
+  el("cfgSum").innerHTML = `<b>${money(p.buyAmount)}</b> ${cycleShort(p).toLowerCase()}, ${el("pvWay").textContent.toLowerCase()}. Thử ${p.startRoll > 0 ? p.startRoll + " năm qua" : "từ " + dv(el("startDate").value || "")}.`;
   const own = !!state.ownMult || !set; el("multOwn").hidden = !own;
   el("multQuick").innerHTML = multSets().map((x, i) => `<button data-i="${i}" aria-pressed="${!own && x === set}">${x[0]}<small>tới x${x[3]}</small></button>`).join("") + `<button data-i="9" aria-pressed="${own}">Tự nhập<small>${own ? `tới x${nf2.format(p.multCap)}` : "3 con số"}</small></button>`;
   el("multPrev").innerHTML = `<table><tr><th>Giá thấp hơn EMA200 ngày</th>${KIND_COL[kindOf()].map(v => `<td>${v ? v + "%" : "không thấp hơn"}</td>`).join("")}</tr><tr><th>Mua</th>${KIND_COL[kindOf()].map(v => { const x = buyMultiplier(100 - v, 100, null, p); return `<td><b>${x ? money(p.buyAmount * x) : "nghỉ"}</b>${x ? `<small>x${nf2.format(x)}</small>` : ""}</td>`; }).join("")}</tr></table><p>${own ? "" : `Bộ số dành cho ${KIND_TXT[kindOf()]}: thấp hơn quá ${nf2.format(p.stepPctBuy)}% mới bắt đầu mua thêm, tới ${nf2.format(p.stepPctBuy * 2)}% là x2. `}Nếu giá xuống dưới cả EMA200 tuần thì mua thêm nữa, tối đa x${nf2.format(p.multCap)} là ${money(p.buyAmount * p.multCap)} một lần.</p>`;
@@ -2016,10 +2018,11 @@ function bootPlan() {
   ["buyTxt", "lumpTxt", "saveTxt", "haveTxt"].forEach(id => { el(id).addEventListener("blur", () => setTimeout(() => renderPlan(getParams()))); el(id).addEventListener("keydown", e => { if (e.key === "Enter") el(id).blur(); }); });
   el("cycSel").addEventListener("change", e => { state.ownCyc = e.target.value === "0"; if (state.ownCyc) el("dcaWeekday").value = 0; else el("dcaDays").value = e.target.value * spwSym(); render(); });
   el("capBox").addEventListener("click", e => { const ld = e.target.closest("[data-lad]"); if (ld) { const k = +ld.dataset.lad, L = [["", 0, 0, 1], ...multSets()]; if (L[k]) setLevel(L[k]); render(); { const b2 = el("capBox").querySelector(`[data-lad="${k}"]`); if (b2) b2.focus(); } return; } const cr = e.target.closest("[data-cr]"); if (cr) { state.crash = +cr.dataset.cr; renderCap(state.fundData[state.active].rows, getParams()); el("capBox").querySelector(`[data-cr="${cr.dataset.cr}"]`).focus(); return; } const b = e.target.closest("[data-fix]"); if (!b) return; b.dataset.fix.split(";").forEach(z => { const [k, v] = z.split(":"); if (k === "enableMult") el(k).checked = true; else el(k).value = v; }); render(); });
-  el("verd").onclick = e => { e.preventDefault(); el("capBox").scrollIntoView({ behavior: "smooth" }); };
+  el("verd").onclick = e => { e.preventDefault(); el("fCap").open = true; el("fCap").scrollIntoView({ behavior: "smooth" }); };
   const q = (id, fn) => el(id).addEventListener("click", e => { const b = e.target.closest("button"); if (b && !b.disabled) { fn(b.dataset); render(); } });
   q("rollQuick", d => el("startRoll").value = d.r);
   q("way4", d => { const was = el("enableMult").checked, v = k => +el(k).value; setWay(+d.w); if (!was && el("enableMult").checked && v("stepPctW") === 3 && v("multCap") === 10 && (v("stepPctBuy") === 3 || v("stepPctBuy") === 5)) setLevel(multSets()[0]); }); q("multQuick", d => { if (+d.i === 9) { state.ownMult = true; return; } state.ownMult = false; const m = multSets()[d.i]; el("stepPctBuy").value = m[1]; el("stepPctW").value = m[2]; el("multCap").value = m[3]; });
+  el("cfgOpen").onclick = e => { const on = C.classList.toggle("op"); e.target.textContent = on ? "Thu gọn" : "Đổi kế hoạch"; e.target.setAttribute("aria-expanded", on); };
   el("toSo").onclick = () => { open(null); So.usePlan(state.active, getParams()); };
 }
 // ---------- VỐN: tiền vào (để dành đều) chạy song song tiền ra (lệnh mua), theo tuần ----------
@@ -2035,10 +2038,14 @@ function crashes(rows) { if (_crash.has(rows)) return _crash.get(rows); const t0
   const y = t => new Date(t).getUTCFullYear(), out = L.map(e => ({ ...e, name: "Cú sập " + (y(e.peakT) === y(e.recT || rows[rows.length - 1][0]) ? y(e.peakT) : y(e.peakT) + "–" + (e.recT ? y(e.recT) : "nay")) }));
   if (!out.length) out.push({ peakT: rows[0][0], troughT: null, depth: null, recT: null, name: "Cả lịch sử dữ liệu" }); _crash.set(rows, out); return out; }
 // Chạy kế hoạch qua một cú sập, bắt đầu đúng ngày giá ở đỉnh.
+// Mua mỗi N phiên, mà có quỹ báo giá cả cuối tuần, nên số lệnh trôi dần khỏi "mỗi tuần một lần" dù chỉ mua đều.
+// Trừ phần trôi của kế hoạch mua đều ra, để tiền dự phòng chỉ đo phần mua thêm lúc rẻ.
+const _even = new Map();
+function evenDrift(rows, p, e) { const q = { ...p, buyMode: "always", enableMult: false, capSave: 0, lumpsum: 0, escRate: 0, startDate: isoDay(e.peakT), endDate: e.recT ? isoDay(e.recT) : "" }, k = [state.active, rows.length, rows[rows.length - 1][0], q.buyAmount, q.dcaDays, q.dcaWeekday, q.startDate, q.endDate].join(); if (!_even.has(k)) { if (_even.size > 60) _even.clear(); const w = capRate(q).week; _even.set(k, runBacktest(rows, q).wkSpend.map(v => v - w)); } return _even.get(k); }
 function stress(rows, p, e) { const b = runBacktest(rows, { ...p, startDate: isoDay(e.peakT), endDate: e.recT ? isoDay(e.recT) : "", lumpsum: 0, escRate: 0 }), wk = b.wkSpend, M = 864e5 * 30.44; let hv = 0, hi = 0, r = 0;
   for (let i = 0; i < wk.length; i++) { r += wk[i] - (i >= 4 ? wk[i - 4] : 0); if (r > hv) { hv = r; hi = i; } }
   let q = 0, c = 0, k = 0, low = 0, lowT = null, lowM = 0, even = null; for (const [t, v] of rows) { if (t < e.peakT) continue; if (e.recT && t > e.recT) break; while (k < b.buys.length && b.buys[k].time <= t) { const m = p.buyAmount * b.buys[k].mult; c += m; q += m / b.buys[k].price; k++; } if (!c) continue; const g = q * v / c - 1; if (q * v - c < lowM) { low = g; lowT = t; lowM = q * v - c; even = null; } else if (g >= 0 && lowT && even === null) even = t; }
-  return { wk, t0: b.wkT0, heavy: hv, heavyT: b.wkT0 + (hi - 2) * 6048e5, units: q, top: b.maxBuyMult || 0, low, lowM, lowN: lowT ? Math.round((lowT - e.peakT) / M) : 0, even: even ? Math.max(1, Math.round((even - e.peakT) / M)) : null, total: c }; }
+  const dr = evenDrift(rows, p, e); return { wk: wk.map((v, i) => v - (dr[i] || 0)), t0: b.wkT0, heavy: hv, heavyT: b.wkT0 + (hi - 2) * 6048e5, units: q, top: b.maxBuyMult || 0, low, lowM, lowN: lowT ? Math.round((lowT - e.peakT) / M) : 0, even: even ? Math.max(1, Math.round((even - e.peakT) / M)) : null, total: c }; }
 // "1.200 – 3.800 USD": làm tròn lên 2 chữ số có nghĩa cho dễ nhớ
 function capRange(n, eps) { const a = n.typ < eps ? 0 : niceUp(n.typ), b = n.worst < eps ? 0 : niceUp(n.worst); if (!b) return "không cần"; if (a === b) return money(b); const x = money(a), y = money(b), ux = x.replace(/^[\d.,]+ /, ""), uy = y.replace(/^[\d.,]+ /, ""); return `${a === 0 ? "0" : ux === uy ? x.replace(" " + ux, "") : x} – ${y}`; }
 const niceDown = v => { if (!(v > 0)) return 0; const e = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.floor(v / e) * e; }, niceUp = v => { if (!(v > 0)) return 0; const e = Math.pow(10, Math.floor(Math.log10(v)) - 1); return +(Math.ceil(v / e - 1e-9) * e).toFixed(6); };
@@ -2072,7 +2079,7 @@ function renderCap(rows, p) {
     let a = r.week, b = Math.max(...X.wk, a); for (let i = 0; i < 40; i++) { const m = (a + b) / 2; capNeed(X.wk, m) > H + eps * .5 ? a = m : b = m; } F.push([`Để dành ${money(niceUp(b * WK_MONTH))} mỗi tháng`, `Thay cho ${money(r.month)} hiện nay.`, "capSave:" + niceUp(b * WK_MONTH)]);
     let q = 0, z = 1; for (let i = 0; i < 40; i++) { const m = (q + z) / 2; capNeed(X.wk, r.week, m) <= H + eps * .5 ? q = m : z = m; } const nb = niceDown(p.buyAmount * q); if (nb >= (u ? 1 : 1e4) && !r.auto) F.push([`Mỗi lần mua ${money(nb)}`, `Thay cho ${money(p.buyAmount)}, vẫn giữ cách mua.`, "buyAmount:" + (u ? nb : nb / 1000)]);
     if (p.enableMult) { let best = 0; for (let m = Math.ceil(p.multCap) - 1; m > 1; m--) if (capNeed(stress(rows, { ...p, multCap: m }, X.e).wk, r.week) <= H + eps) { best = m; break; } if (best) F.push([`Mua nhiều nhất gấp ${best} lần`, `Thay cho gấp ${nf2.format(p.multCap)} lần, lúc rẻ mua ít hơn.`, "multCap:" + best]); }
-    fix = `<h3>Muốn chịu được ${none ? "" : X.e.name.toLowerCase()}, chọn một cách</h3><div class="fixs">${F.map(z => `<button data-fix="${z[2]}"><b>${z[0]}</b><small>${z[1]}</small></button>`).join("")}</div>`; }
+    fix = `<h3>Muốn ${none ? "đủ tiền cho cả giai đoạn này" : "chịu được " + X.e.name.toLowerCase()}, chọn một cách</h3><div class="fixs">${F.map(z => `<button data-fix="${z[2]}"><b>${z[0]}</b><small>${z[1]}</small></button>`).join("")}</div>`; }
   // toàn bộ tiền để dành đã dồn vào mức mua thường: gợi ý mua thường ít đi để phần dư tự thành tiền dự phòng
   let tip = ""; if (fit && fit.i === 0 && LD[1] && LD[1].gain > .3) for (const c of [.7, .5, .35]) { const nb = niceDown(p.buyAmount * c), q = { ...p, buyAmount: nb, capSave: r.month }, f2 = ladder(rows, q).filter(x => x.i && x.need - H <= nb * 1.05 && x.name !== "Tự nhập").pop(); if (f2 && (f2.i > 1 || c === .35)) { const u = assetCcy() === "USD"; tip = `<p class="ltip"><span><b>Mẹo:</b> tiền để dành đang dùng gần hết cho mức mua thường. Nếu bình thường chỉ mua ${money(nb)} mỗi lần, phần dư tự thành tiền dự phòng và bạn theo được mức ${f2.name}.</span><button class="btn" data-fix="buyAmount:${u ? nb : nb / 1000};capSave:${Math.round(r.month)};stepPctBuy:${f2.m[1]};stepPctW:${f2.m[2]};multCap:${f2.m[3]};enableMult:1">Dùng cách này</button></p>`; break; } }
   const mon = e => Math.max(1, Math.round((rows[rows.length - 1][0] - e.peakT) / 2.63e9));
@@ -2978,7 +2985,7 @@ function fundStatCard() {
     if (info.risk && info.risk.riskLevel && info.risk.riskLevel.name)
       rows.push(li("Mức rủi ro (Fmarket)", info.risk.riskLevel.name, "orangec"));
     if (info.owner) rows.push(li("Công ty QL", shortOwner(info.owner)));
-    if (info.inceptionDate) {
+    if (info.inceptionDate && info.inceptionDate > 9e11) {
       const yrs = (Date.now() - info.inceptionDate) / (365.25 * 864e5);
       rows.push(li("Thành lập", fmtDate(info.inceptionDate) + " · " + nf2.format(yrs) + " năm"));
     }
@@ -4108,28 +4115,27 @@ async function loadAll() {
   let first = null; try { first = localStorage.getItem("dca_active"); } catch (e) {}
   setActive(idx.funds.some(f => f.symbol === first) ? first : idx.funds.some(f => f.symbol === "E1VFVN30") ? "E1VFVN30" : idx.funds[0].symbol);
   state.fx = idx.fx && idx.fx.USDVND ? idx.fx : null;
-  bootPlan(); const h0 = location.hash; if (/^#noi=/.test(h0)) history.replaceState(null, "", location.pathname + "#so-cua-toi"); So.init(); MoPhong.init(); SoSanh.init(); VungGia.init(); bootNav(); DongBo.init(h0);
+  bootPlan(); const h0 = location.hash; if (/^#noi=/.test(h0)) history.replaceState(null, "", location.pathname + "#so-cua-toi"); So.init(); MoPhong.init(); SoSanh.init(); VungGia.init(); XepHang.init(); bootNav(); DongBo.init(h0);
 }
 
 // ---------- điều hướng ----------
 const PAGES = { so: "so-cua-toi", chart: "bieu-do", sim: "mo-phong", vs: "so-sanh", zone: "vung-gia", rank: "xep-hang" };
 function showPage(p, keep, arg) {
   if (!PAGES[p]) p = "chart";
-  const ch = p === "chart"; el("pgChart").hidden = !ch; el("pgTables").hidden = ch || p === "so" || p === "sim" || p === "vs" || p === "zone"; el("pgZone").hidden = p !== "zone"; el("pgSo").hidden = p !== "so"; el("pgSim").hidden = p !== "sim"; el("pgVs").hidden = p !== "vs"; document.body.dataset.page = p;
+  const ch = p === "chart"; el("pgChart").hidden = !ch; el("pgTables").hidden = ch || p === "so" || p === "sim" || p !== "chart"; el("pgRank").hidden = p !== "rank"; el("pgZone").hidden = p !== "zone"; el("pgSo").hidden = p !== "so"; el("pgSim").hidden = p !== "sim"; el("pgVs").hidden = p !== "vs"; document.body.dataset.page = p;
   if (p === "sim") MoPhong.show();
   if (p === "vs") SoSanh.show(arg);
   if (p === "so") So.show();
   if (p === "chart" && state.vs && !keep) setVs(null);
   document.querySelectorAll(".nav button").forEach(b => b.dataset.p === p ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (p === "zone") VungGia.show();
-  if (p === "rank") { switchSection("compare"); el("tblT").textContent = "Xếp hạng quỹ"; el("tblS").textContent = "Dùng để chọn quỹ giữ lâu dài, xem lại mỗi quý là đủ. Bấm một dòng để mở biểu đồ."; }
-  document.querySelector(".secttabs").hidden = p !== "rank";
+  if (p === "rank") XepHang.show();
   if (location.hash.slice(1) !== PAGES[p]) history.pushState(null, "", "#" + PAGES[p]);
   if (ch) requestAnimationFrame(() => requestAnimationFrame(() => applyRange(state.rangeMonths)));
   if (ch) renderHead(state.fundData[state.active].rows, getParams());
   window.scrollTo(0, 0);
 }
-const pageFromHash = () => Object.keys(PAGES).find(k => PAGES[k] === location.hash.slice(1)) || (vsActive() ? "vs" : So.has() ? "so" : "chart");
+const pageFromHash = () => Object.keys(PAGES).find(k => PAGES[k] === location.hash.slice(1)) || (vsActive() ? "vs" : So.has() ? "so" : "zone");
 function bootNav() {
   el("oldLink").hidden = !MOI;
   document.querySelectorAll(".nav button").forEach(x => x.addEventListener("click", () => showPage(x.dataset.p)));
