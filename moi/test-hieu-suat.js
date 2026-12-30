@@ -13,5 +13,7 @@ o = C.real(a([{ t: "dau", d: "2026-01-06", qty: 2, px: 200, amt: 400 }]), "2026-
 // mua giá khác giá đóng cửa thì chênh lệch tính ngay ngày mua; bán hết rồi mua lại vẫn nối tiếp
 o = C.real(a([buy("2026-01-05", 1, 80)]), "2026-01-05"); near(o[0].idx, 120 / 80); o = C.real(a([buy("2026-01-05", 1, 100), { t: "ban", d: "2026-01-06", qty: 1, px: 110, amt: 110 }, buy("2026-01-07", 1, 99)]), "2026-01-09"); near(o.at(-1).idx, 1.1 * 120 / 99);
 near(C.hold(a([]), m("2026-01-05"), "2026-01-09").at(-1).idx, 1.2); A.equal(C.hold(a([]), m("2026-01-01"), "2026-01-09").length, 0); near(C.fall([{ idx: 1 }, { idx: 2 }, { idx: 1 }, { idx: 3 }]), -.5);
+// cùng tiền vào chỗ khác: nếu "chỗ khác" chính là mã đó thì phải ra đúng giá trị của bạn
+{ const R = C.real(a([buy("2026-01-05", 1, 100), buy("2026-01-06", 10, 110), { t: "ban", d: "2026-01-07", qty: 3, px: 99, amt: 297 }]), "2026-01-09"), g = t => C.at(rows, t); near(C.same(R, -1, g), R.at(-1).v); near(C.same(R, 1, g), R.at(-1).v); near(C.same(R, -1, () => 1), 100 + 1100 - 297); }
 near(C.xirr([{ t: 0, flow: 100, v: 100 }, { t: 365.25 * C.DAY, flow: 0, v: 110 }]), .1, 1e-6);
 console.log("hieu-suat.js: tất cả đúng");
