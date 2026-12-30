@@ -202,6 +202,6 @@ const MoPhong = typeof window === "undefined" ? null : (() => {
       else if (a === "add") { const f = ["E1VFVN30", "DCDS", "GOLD", "BTC", ...state.funds.map(x => x.symbol)].find(s => state.fundData[s] && !rows.some(r => r.s === s)); rows.push({ s: f, h: 0, m: usd(f) ? 40 : 1e6 }); own(true); } });
     let w = 0; new ResizeObserver(() => { const c = $("smC"); if (c && c.clientWidth && c.clientWidth !== w && X && R) { w = c.clientWidth; phase(); chart(""); } }).observe(pg);
   }
-  return { init, show() { if (!built) build(); rows = source(); table(); calc(); view(); }, dump: () => P, load(o) { if (o && typeof o === "object") { P = { ...P, ...o }; keep(); if (built && !$("pgSim").hidden) this.show(); } } };
+  return { init, show() { if (So.hiding()) { built = false; $("pgSim").innerHTML = `<section class="card"><h2>Đang che số tiền</h2><p class="lead">Trang này tính từ số tiền thật trong sổ của bạn nên đang được ẩn.</p><button class="btn pri" id="smShow">Hiện số tiền</button></section>`; $("smShow").onclick = () => { So.toggleHide(); this.show(); }; return; } if (!built) build(); rows = source(); table(); calc(); view(); }, dump: () => P, load(o) { if (o && typeof o === "object") { P = { ...P, ...o }; keep(); if (built && !$("pgSim").hidden) this.show(); } } };
 })();
 if (typeof window !== "undefined") window.MoPhong = MoPhong;

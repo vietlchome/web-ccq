@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-30",
+    "msg": "Sổ có mục Hiệu suất đầu tư, so với VN-Index, và cột tăng giảm 1D, 30D"
+  },
+  {
+    "date": "2026-12-30",
+    "msg": "Sổ thêm cột số lượng, giá vốn, giá bây giờ, và nút Che số tiền"
+  },
+  {
+    "date": "2026-12-30",
     "msg": "Hộp Đồng bộ có hướng dẫn từng bước để nối điện thoại và máy khác"
   },
   {
